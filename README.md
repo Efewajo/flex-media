@@ -38,17 +38,16 @@ Supabase setup, once: run `supabase/schema.sql` in the SQL Editor, turn off sign
 - `lib/data.ts`: the only way public pages get data, from Supabase. A category with no uploaded photos shows the sample photos; with no published reviews, the placeholder reviews show.
 - `lib/mock/`: those sample photos and placeholder reviews.
 - `app/admin/`, `components/admin/`, `lib/admin/`: the dashboard. Every page and action checks the signed-in admin on the server (`requireAdmin`); `proxy.ts` keeps the sign-in fresh. Photos are resized in the browser (thumb ~800px, web ~2048px, blur) and uploaded straight to Supabase Storage with one-time links.
+- `components/gallery/download-all.tsx`: "Download all". The client's browser builds the zip (client-zip): one file streamed to disk on desktop Chrome/Edge, parts of up to 400 MB elsewhere.
+- `lib/notify.ts`: emails you each booking request through Resend, if `RESEND_API_KEY` is set (see `.env.example`).
 - `lib/supabase/`: the server-only client (secret key) and the sign-in client.
 - `lib/gallery-access.ts` and `app/g/[slug]/actions.ts`: PIN check (scrypt hash, on the server) and the signed unlock cookie.
 
 ## Placeholders still to replace
 
-- `lib/site.ts`: city, domain, the welcome paragraph, bank details for the Pay panel, `projectsDelivered`.
+- `lib/site.ts`: domain, bank details for the Pay panel.
 - Photos, cover and hover photos, prices, what each service includes, and reviews: add them in /admin.
-- `components/site/closing.tsx`: remove the picsum credit once your own photos are in.
 
 ## Later
 
-- "Download all" zips for client galleries (single photos download already).
-- A notification (email or WhatsApp) when a booking request comes in; for now check /admin/bookings.
 - Page the category grid from the server with `getPortfolioPhotos(slug, { offset, limit })` instead of sending every photo up front.

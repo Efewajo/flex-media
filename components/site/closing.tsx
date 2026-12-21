@@ -1,5 +1,6 @@
 import { Mail, MapPin } from "lucide-react";
 import { site, whatsappLink } from "@/lib/site";
+import { getCategories } from "@/lib/data";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { BookPill } from "./booking/booking-provider";
 import { Logo } from "./logo";
@@ -24,6 +25,8 @@ function InstagramIcon() {
  * slides over the reviews, followed by the footer contact bar.
  */
 export async function Closing({ bookId = "closing", service }: { bookId?: string; service?: string }) {
+  // Credit the sample photos only while some category is still showing them.
+  const usesSamples = (await getCategories()).some((c) => c.coverPhoto.thumbUrl.includes("picsum.photos"));
   const contacts = [
     { href: site.instagramUrl, label: "Instagram", value: site.instagramHandle, icon: <InstagramIcon /> },
     { href: `mailto:${site.email}`, label: "Email", value: site.email, icon: <Mail aria-hidden className="size-5" strokeWidth={1.6} /> },
@@ -100,7 +103,7 @@ export async function Closing({ bookId = "closing", service }: { bookId?: string
           <p>
             © {await year()} {site.name}
           </p>
-          <p>Placeholder photos from picsum.photos, until Flex Media&apos;s own work replaces them.</p>
+          {usesSamples ? <p>Some sample photos from picsum.photos, until Flex Media&apos;s own work replaces them.</p> : null}
         </div>
       </footer>
     </div>

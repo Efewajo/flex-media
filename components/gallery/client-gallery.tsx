@@ -8,11 +8,12 @@ import { m } from "motion/react";
 import type { Gallery, Photo } from "@/lib/types";
 import { formatBytes, formatDate } from "@/lib/format";
 import { site, whatsappLink } from "@/lib/site";
-import { Magnetic, pillClass } from "@/components/ui/pill";
+import { pillClass } from "@/components/ui/pill";
 import { Logo } from "@/components/site/logo";
 import { MorphBlobs } from "@/components/motion/morph-blobs";
 import { smoothSpring } from "@/components/motion/motion-provider";
 import { PhotoGrid } from "./photo-grid";
+import { DownloadAll } from "./download-all";
 import { Lightbox } from "./lightbox";
 
 type Quality = "original" | "web";
@@ -21,22 +22,12 @@ type Quality = "original" | "web";
 export function ClientGallery({ gallery }: { gallery: Gallery }) {
   const [index, setIndex] = useState<number | null>(null);
   const [quality, setQuality] = useState<Quality>("original");
-  const [notice, setNotice] = useState("");
   const qualityName = useId();
-
-  const zip =
-    quality === "original"
-      ? { url: gallery.zipUrl, size: gallery.zipSizeBytes }
-      : { url: gallery.webZipUrl, size: gallery.webZipSizeBytes };
 
   const photoFile = (photo: Photo) =>
     quality === "original"
       ? { url: photo.originalUrl, size: photo.originalSizeBytes }
       : { url: photo.webUrl, size: photo.webSizeBytes };
-
-  // The "Download all" zip is built later. Until then the button explains what to do instead.
-  const zipNotReady = () =>
-    setNotice("Downloading everything at once isn't ready yet. Tap any photo and use Download to save it.");
 
   const options: { value: Quality; title: string; detail: string; size: number }[] = [
     { value: "original", title: "Full quality", detail: "Best for printing and keeping", size: gallery.zipSizeBytes },
@@ -131,22 +122,12 @@ export function ClientGallery({ gallery }: { gallery: Gallery }) {
                 <p className="mt-3 text-sm text-muted">{chosen.detail}.</p>
               </fieldset>
 
-              <Magnetic className="justify-self-start">
-                {zip.url ? (
-                  <a href={zip.url} download className={pillClass("grad", "min-h-14 px-7")}>
-                  <Download aria-hidden className="size-5" strokeWidth={1.7} />
-                  Download all ({formatBytes(zip.size)})
-                </a>
-                ) : (
-                  <button type="button" onClick={zipNotReady} className={pillClass("grad", "min-h-14 px-7")}>
-                  <Download aria-hidden className="size-5" strokeWidth={1.7} />
-                  Download all ({formatBytes(zip.size)})
-                </button>
-                )}
-              </Magnetic>
-              <p role="status" className="min-h-6 text-sm text-muted">
-                {notice}
-              </p>
+              <DownloadAll
+                key={quality}
+                items={gallery.photos.map((p) => ({ url: photoFile(p).url, size: photoFile(p).size }))}
+                eventName={gallery.eventName}
+                smaller={quality === "web"}
+              />
             </div>
           </div>
 
@@ -172,20 +153,12 @@ export function ClientGallery({ gallery }: { gallery: Gallery }) {
       <Lightbox
         photos={gallery.photos}
         index={index}
-        onIndexChange={(i) => {
-          setIndex(i);
-          setNotice("");
-        }}
+        onIndexChange={setIndex}
         label={`${gallery.eventName} photo viewer`}
         renderAction={(photo) => {
           const file = photoFile(photo);
           return (
             <div className="grid justify-items-center gap-2">
-              {notice ? (
-                <span role="status" className="max-w-[34ch] text-center text-xs text-night-muted">
-                  {notice}
-                </span>
-              ) : null}
               <a href={file.url} download className={pillClass("light", "min-w-56")}>
                 <Download aria-hidden className="size-5" strokeWidth={1.7} />
                 <span>

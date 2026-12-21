@@ -2,23 +2,26 @@
  * Business details used across the site. Everything in [brackets] is a
  * placeholder: replace it here and it changes everywhere.
  */
+// Where Flex Media works. Used in the page title, the footer and the welcome paragraph.
+const city = "Port Harcourt and Bowen";
+
 export const site = {
   name: "Flex Media",
   url: "https://flexmedia.example", // TODO: your real domain once you have one
-  city: "[City]", // TODO: e.g. Lagos
+  city,
   tagline: "Your moments, beautifully kept.", // TODO: confirm or replace
   description:
     "Flex Media photographs weddings, events, portraits, convocations and businesses, and delivers every client's photos in a private online gallery.",
 
-  // The welcome paragraph under FLEX MEDIA. {word} is where the cycling word
-  // (weddings, portraits, convocations, brands) sits. TODO: your own words.
+  // The welcome paragraph under FLEX MEDIA, about three lines. {word} is where the
+  // cycling word (weddings, portraits, convocations, brands) sits. Edit freely.
   welcome:
-    "Welcome to Flex Media. We photograph {word} across [City] and beyond, with a calm, easy way of working that lets people be themselves in front of the camera. Every shoot is edited with care and delivered to a private online gallery you can open on your phone, share with family, and download in full quality whenever you are ready.",
+    `Flex Media photographs {word} across ${city}, and anywhere else your day takes us. We keep things relaxed, so you can be yourself while we catch the moments that matter. Every photo is carefully edited and delivered to a private online gallery, ready to view, share and download.`,
   cyclingWords: ["weddings", "portraits", "convocations", "brands"],
 
   closingHeadline: "Let's make photos you'll keep for life.",
-  // Number of projects delivered. TODO: set it, e.g. 350. null shows a placeholder.
-  projectsDelivered: null as number | null,
+  // Number of projects delivered, shown above the footer. Update it as you go.
+  projectsDelivered: 200 as number | null,
 
   // WhatsApp numbers. `number` is the international format wa.me needs
   // (digits only, no "+", no leading 0); `display` is how it reads on the page.
