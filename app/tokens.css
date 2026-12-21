@@ -1,0 +1,133 @@
+/*
+ * Flex Media brand tokens: the one file to edit to change the brand.
+ * Every colour, font, type size, radius, shadow and motion value lives here.
+ * Each `--color-x` becomes Tailwind utilities (bg-x, text-x, border-x);
+ * `--font-x` becomes font-x; `--text-x` becomes text-x; `--radius-x` becomes rounded-x.
+ */
+@theme static {
+  /* Type scale: body 17px, display sizes grow with the screen */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-brand: clamp(3rem, 11vw, 9.5rem);          /* FLEX MEDIA on the intro */
+  --text-hero: clamp(2.5rem, 8vw, 7rem);            /* category name over the hero photo */
+  --text-section: clamp(2rem, 3.2vw + 1rem, 3.75rem);
+  --text-closing: clamp(2.25rem, 5vw + 0.75rem, 5.25rem);
+  --text-title: clamp(1.125rem, 0.6vw + 0.95rem, 1.5rem);
+  --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.375rem);
+
+  /* Motion: long, soft ease-outs so everything settles gently */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Palette: soft greys. The logo is black and white, so the site stays
+     neutral and the photographs carry all the colour. */
+
+  /* Light surfaces */
+  --color-paper: #f2f2f0;       /* page */
+  --color-paper-2: #e8e9ea;     /* image wells, quiet fills */
+  --color-panel: #f8f8f7;       /* the big rounded panels */
+  --color-white: #ffffff;       /* the closing panel, modals, cards */
+  --color-ink: #16171a;         /* text (16:1 on paper) */
+  --color-ink-2: #2e3035;       /* secondary text (11.8:1 on paper) */
+  --color-muted: #5b5e64;       /* captions, labels (5.8:1 on paper, 5.3:1 on paper-2) */
+  --color-rule: #dcdddf;        /* hairlines */
+  --color-rule-2: #83868d;      /* input borders (3.2:1 on paper) */
+
+  /* Tints for the slowly drifting background */
+  --color-tint-1: #f5f5f3;
+  --color-tint-2: #e4e5e8;
+  --color-tint-3: #ecebe7;
+  --color-tint-4: #dcdee2;
+  --color-blob-1: #d3d5d9;
+  --color-blob-2: #e0ded9;
+  --color-blob-3: #c9ccd1;
+
+  /* Gradient text and pills: graphite to slate */
+  --color-grad-a: #16171a;
+  --color-grad-b: #575a61;      /* 6.2:1 on paper: gradient text stays AA at every point */
+  --color-pill-a: #1d1e22;
+  --color-pill-b: #4c4f56;      /* white on it: 8.2:1 */
+
+  /* Dark surfaces: reviews, lightbox */
+  --color-night: #0e0f11;
+  --color-night-2: #1b1c1f;
+  --color-night-3: #26272b;
+  --color-night-ink: #ededeb;   /* text on night (16.4:1) */
+  --color-night-muted: #a0a2a7; /* captions on night (7.5:1) */
+  --color-night-grad-b: #9fa2a9;/* gradient text on night ends here (7.5:1) */
+  --color-scrim: rgb(14 15 17 / 0.72);
+
+  --color-accent: #16171a;
+  --color-accent-ink: #ffffff;
+  --color-focus: #16171a;
+  --color-focus-night: #ffffff;
+
+  --color-error: oklch(50% 0.19 27);
+  --color-error-night: oklch(78% 0.12 27);
+  --color-success: oklch(45% 0.12 150);
+  --color-star: #f2c14e;        /* filled review stars, on night only */
+  --color-whatsapp: oklch(42% 0.11 160);
+
+  /* Faces: loaded by next/font in app/layout.tsx.
+     Archivo, stretched wide and bold, for headings; Geist, light, for text. */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 12px;
+  --radius-control: 14px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+  --radius-panel: clamp(36px, 7vw, 96px);
+  --shadow-card: 0 1px 2px rgb(22 23 26 / 0.05), 0 18px 40px -18px rgb(22 23 26 / 0.28);
+  --shadow-float: 0 1px 2px rgb(22 23 26 / 0.06), 0 22px 50px -20px rgb(22 23 26 / 0.35);
+  --shadow-panel: 0 -24px 60px -36px rgb(22 23 26 / 0.35);
+  --tracking-display: -0.02em;
+}
+
+:root {
+  color-scheme: light;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --dur-micro: 160ms;
+  --dur-short: 320ms;
+  --dur-long: 700ms;
+  --dur-slow: 1100ms;
+  --container: 1360px;
+  --gutter: 56px;
+  --gap-columns: 24px;
+  --section-gap-s: 104px;
+  --section-gap: 136px;
+  --panel-overlap: 96px;        /* how far a panel slides over the section before it */
+  --row-h: 260px;               /* client gallery photo row height */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-modal-2: 450;
+  --z-toast: 500;
+  --display-weight: 750;
+  --display-stretch: 125%;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --panel-overlap: 64px; --row-h: 200px; --gap-columns: 16px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 64px; --section-gap: 80px; --panel-overlap: 44px; --gap-columns: 12px; --row-h: 130px; } }
+
+/* Chevron for <select>, drawn in the ink colour */
+:root {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2316171a' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+}
