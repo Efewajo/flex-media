@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { loadGsap, prefersReducedMotion } from "@/components/motion/load-gsap";
+import { afterIntro, loadGsap, prefersReducedMotion } from "@/components/motion/load-gsap";
 
 /**
  * FLEX MEDIA in large gradient letters. On load the letters rise in one by one
@@ -23,7 +23,8 @@ export function BrandWordmark({ text }: { text: string }) {
     let cancelled = false;
     let revert: (() => void) | undefined;
 
-    loadGsap()
+    afterIntro()
+      .then(loadGsap)
       .then(({ gsap, SplitText }) => {
         if (cancelled) return;
         const split = SplitText.create(el, { type: "chars", charsClass: "char", aria: "auto" });

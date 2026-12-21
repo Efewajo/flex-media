@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { hasFinePointer, loadGsap, prefersReducedMotion, revealAllNow } from "./load-gsap";
+import { hasFinePointer, afterIntro, loadGsap, prefersReducedMotion, revealAllNow } from "./load-gsap";
 
 /**
  * One per page. Finds marked elements and gives them their scroll motion:
@@ -24,7 +24,8 @@ export function ScrollEffects() {
     const cleanups: Array<() => void> = [];
     const seen = new WeakSet<Element>();
 
-    loadGsap()
+    afterIntro()
+      .then(loadGsap)
       .then(({ gsap, ScrollTrigger }) => {
         if (cancelled) return;
         const fine = hasFinePointer();

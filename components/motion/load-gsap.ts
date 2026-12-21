@@ -65,3 +65,16 @@ export function loadDrag(): Promise<DragKit> {
 export function revealAllNow() {
   document.documentElement.classList.remove("motion-ok");
 }
+
+/**
+ * Resolves when the logo intro starts lifting (or at once if it isn't playing),
+ * so opening animations play where the visitor can see them.
+ */
+export function afterIntro(): Promise<void> {
+  if (typeof document === "undefined") return Promise.resolve();
+  if (!document.documentElement.hasAttribute("data-logo-intro") || !document.querySelector(".logo-intro")) return Promise.resolve();
+  return new Promise((resolve) => {
+    window.addEventListener("fm:intro-reveal", () => resolve(), { once: true });
+    window.setTimeout(resolve, 4000);
+  });
+}
