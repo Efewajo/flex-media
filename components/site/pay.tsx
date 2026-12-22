@@ -15,9 +15,9 @@ export function PayButton({ id = "pay", tone = "ink" }: { id?: string; tone?: "i
   const [open, setOpen] = useState(false);
   const layoutId = `pay-${id}`;
   const rows = [
-    { label: "Bank", value: site.payment.bankName },
-    { label: "Account name", value: site.payment.accountName },
-    { label: "Account number", value: site.payment.accountNumber },
+    { label: "United Bank For Africa", value: site.payment.bankName },
+    { label: "Isaac Onodjaefe", value: site.payment.accountName },
+    { label: "2335664045", value: site.payment.accountNumber },
   ];
 
   return (
