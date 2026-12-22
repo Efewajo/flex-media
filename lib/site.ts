@@ -38,9 +38,11 @@ export const site = {
 
   // Shown in the "Pay" panel. Bank transfer details only: the site never asks for card details.
   payment: {
-    bankName: "[Bank name]", // TODO
-    accountName: "[Account name]", // TODO
-    accountNumber: "[Account number]", // TODO
+    bankName: "United Bank For Africa",
+    accountName: "Isaac Onodjaefe",
+    accountNumber: "2335664045",
+    // WhatsApp number that receives proof of payment (international format, as above).
+    proofNumber: "2347042587718",
   },
 
 };

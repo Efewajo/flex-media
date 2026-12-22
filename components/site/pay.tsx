@@ -9,15 +9,15 @@ import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 /**
  * "Pay" outline pill that morphs open into a panel with bank transfer details.
- * The site never asks for card details. TODO: real details in lib/site.ts.
+ * The site never asks for card details. Details live in lib/site.ts.
  */
 export function PayButton({ id = "pay", tone = "ink" }: { id?: string; tone?: "ink" | "night" }) {
   const [open, setOpen] = useState(false);
   const layoutId = `pay-${id}`;
   const rows = [
-    { label: "United Bank For Africa", value: site.payment.bankName },
-    { label: "Isaac Onodjaefe", value: site.payment.accountName },
-    { label: "2335664045", value: site.payment.accountNumber },
+    { label: "Bank", value: site.payment.bankName },
+    { label: "Account name", value: site.payment.accountName },
+    { label: "Account number", value: site.payment.accountNumber },
   ];
 
   return (
@@ -57,7 +57,7 @@ export function PayButton({ id = "pay", tone = "ink" }: { id?: string; tone?: "i
           </dl>
 
           <a
-            href={whatsappLink("Hi Flex Media, here is my proof of payment.")}
+            href={whatsappLink("Hi Flex Media, here is my proof of payment.", site.payment.proofNumber)}
             target="_blank"
             rel="noreferrer"
             className={pillClass("whatsapp", "mt-6 w-full")}
