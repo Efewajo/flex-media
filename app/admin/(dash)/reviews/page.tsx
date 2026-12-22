@@ -39,7 +39,9 @@ async function Reviews() {
                 <span className="text-rule">{"★".repeat(5 - review.rating)}</span>
               </span>
               {review.published ? <Badge tone="good">On the site</Badge> : <Badge>Hidden</Badge>}
+              {review.shareOk ? null : <Badge tone="warn">Client asked not to share</Badge>}
             </div>
+            {review.fromGallery ? <p className="mt-1 text-sm text-muted">From the gallery “{review.fromGallery}”</p> : null}
             <p className="mt-3 text-ink-2">“{review.quote}”</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <details className="group mr-auto">
@@ -48,13 +50,15 @@ async function Reviews() {
                   <ReviewForm review={review} />
                 </div>
               </details>
-              <form action={togglePublishedReview}>
-                <input type="hidden" name="id" value={review.id} />
-                <input type="hidden" name="publish" value={review.published ? "0" : "1"} />
-                <SubmitButton variant="outline" pendingLabel="…" className="min-h-9 px-4 text-sm">
-                  {review.published ? "Hide" : "Show on site"}
-                </SubmitButton>
-              </form>
+              {review.shareOk || review.published ? (
+                <form action={togglePublishedReview}>
+                  <input type="hidden" name="id" value={review.id} />
+                  <input type="hidden" name="publish" value={review.published ? "0" : "1"} />
+                  <SubmitButton variant="outline" pendingLabel="…" className="min-h-9 px-4 text-sm">
+                    {review.published ? "Hide" : "Show on site"}
+                  </SubmitButton>
+                </form>
+              ) : null}
               <form action={deleteReviewAction}>
                 <input type="hidden" name="id" value={review.id} />
                 <ConfirmSubmit>

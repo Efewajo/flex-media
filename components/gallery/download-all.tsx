@@ -47,7 +47,18 @@ function slug(text: string) {
 
 type Status = { part: number; done: number; total: number } | null;
 
-export function DownloadAll({ items, eventName, smaller }: { items: ZipItem[]; eventName: string; smaller: boolean }) {
+export function DownloadAll({
+  items,
+  eventName,
+  smaller,
+  onLocked,
+}: {
+  items: ZipItem[];
+  eventName: string;
+  smaller: boolean;
+  /** Set while downloads are locked (no review yet): a tap calls this instead of downloading. */
+  onLocked?: () => void;
+}) {
   const canStream = useSyncExternalStore(noop, () => filePicker() !== null, () => false);
   const [status, setStatus] = useState<Status>(null);
   const [saved, setSaved] = useState<Set<number>>(new Set());
@@ -100,6 +111,10 @@ export function DownloadAll({ items, eventName, smaller }: { items: ZipItem[]; e
   }
 
   async function save(part: number) {
+    if (onLocked) {
+      onLocked();
+      return;
+    }
     if (status) return;
     setError("");
     const list = parts[part];

@@ -49,22 +49,30 @@ export const SIGNED_URL_SECONDS = 60 * 60 * 3;
  * Client gallery photos: private bucket, so every link is signed and stops
  * working after a few hours. Web-size and original links download with the
  * file's own name when saved.
+ *
+ * `downloads: false` (a gallery still waiting for its review) signs the
+ * web-size copy for viewing only and leaves out the original altogether.
  */
-export async function signedPhotos(rows: PhotoRow[], { thumbsOnly = false } = {}): Promise<Photo[]> {
+export async function signedPhotos(
+  rows: PhotoRow[],
+  { thumbsOnly = false, downloads = true } = {},
+): Promise<Photo[]> {
   if (rows.length === 0) return [];
   const bucket = db().storage.from("galleries");
 
   const thumbs = must(await bucket.createSignedUrls(rows.map((r) => r.thumb_key), SIGNED_URL_SECONDS), "Signing thumbnails");
   const files = thumbsOnly
     ? []
-    : must(
-        await bucket.createSignedUrls(
-          rows.flatMap((r) => [r.web_key, r.original_key]),
-          SIGNED_URL_SECONDS,
-          { download: true },
-        ),
-        "Signing photos",
-      );
+    : downloads
+      ? must(
+          await bucket.createSignedUrls(
+            rows.flatMap((r) => [r.web_key, r.original_key]),
+            SIGNED_URL_SECONDS,
+            { download: true },
+          ),
+          "Signing photos",
+        )
+      : must(await bucket.createSignedUrls(rows.map((r) => r.web_key), SIGNED_URL_SECONDS), "Signing photos").flatMap((f) => [f, null]);
 
   return rows.map((row, i) => {
     const thumbUrl = thumbs[i]?.signedUrl ?? "";

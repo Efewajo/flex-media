@@ -1,9 +1,12 @@
 "use server";
 
+import { after } from "next/server";
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getGalleryPreview, recordPinFailure, tooManyPinFailures, verifyGalleryPin } from "@/lib/data";
-import { grantGalleryAccess } from "@/lib/gallery-access";
+import { getGalleryPreview, recordPinFailure, saveGalleryReview, tooManyPinFailures, verifyGalleryPin } from "@/lib/data";
+import { grantGalleryAccess, hasGalleryAccess } from "@/lib/gallery-access";
+import { sendReviewAlert } from "@/lib/notify";
 import { PIN_PATTERN } from "@/lib/pin";
 
 export type UnlockState = { error?: string };
@@ -42,4 +45,38 @@ export async function unlockGallery(_prev: UnlockState, formData: FormData): Pro
 
   await grantGalleryAccess(slug, gallery.expiresAt);
   redirect(`/g/${slug}`);
+}
+
+export type ReviewState = { error?: string; done?: boolean };
+
+/**
+ * The review a client must leave before downloading. Only someone who has
+ * unlocked the gallery with its PIN can send one. It's saved hidden; the admin
+ * decides whether it goes on the site.
+ */
+export async function sendGalleryReview(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
+  const slug = String(formData.get("slug") ?? "");
+  const clientName = String(formData.get("clientName") ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
+  const quote = String(formData.get("quote") ?? "").trim().slice(0, 1200);
+  const rating = Number(formData.get("rating"));
+  const shareOk = formData.get("shareOk") === "on";
+
+  if (!SLUG.test(slug) || !(await hasGalleryAccess(slug))) {
+    return { error: "Your gallery session has ended. Reload the page and enter your PIN again." };
+  }
+  if (!(Number.isInteger(rating) && rating >= 1 && rating <= 5)) return { error: "Choose a star rating from 1 to 5." };
+  if (quote.length < 10) return { error: "Please write a few words about your experience (at least 10 characters)." };
+  if (!clientName) return { error: "Add your name." };
+
+  const saved = await saveGalleryReview(slug, { clientName, rating, quote, shareOk });
+  if (!saved) return { error: "This gallery is no longer open. Message us on WhatsApp for help." };
+
+  if (saved.isNew) {
+    const origin =
+      process.env.SITE_URL?.replace(/\/$/, "") ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `http://${(await headers()).get("host") ?? "localhost:3000"}`);
+    after(() => sendReviewAlert({ clientName, rating, quote, shareOk, eventName: saved.eventName }, origin));
+  }
+  refresh(); // reload the gallery with its download links
+  return { done: true };
 }

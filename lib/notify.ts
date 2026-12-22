@@ -1,5 +1,5 @@
 import "server-only";
-import type { BookingInput } from "./data";
+import type { BookingInput, GalleryReviewInput } from "./data";
 import { site } from "./site";
 import { formatDate } from "./format";
 
@@ -86,5 +86,45 @@ export async function sendBookingAlert(booking: BookingInput, origin: string) {
     if (!response.ok) console.error("Booking alert email failed:", response.status, await response.text());
   } catch (error) {
     console.error("Booking alert email failed:", error);
+  }
+}
+
+/** Emails Flex Media when a client leaves a review from their gallery. Same settings as booking alerts. */
+export async function sendReviewAlert(review: GalleryReviewInput & { eventName: string }, origin: string) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+
+  const to = process.env.BOOKING_ALERT_EMAIL || site.email;
+  const from = process.env.BOOKING_ALERT_FROM || "Flex Media bookings <onboarding@resend.dev>";
+  const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+  const share = review.shareOk ? "Happy for it to be shown on the site." : "Asked NOT to be shown on the site.";
+
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#16171a;line-height:1.5">
+<h2 style="margin:0 0 12px">New review from ${escape(review.clientName)}</h2>
+<p style="margin:0 0 4px;color:#5b5e64">${escape(review.eventName)}</p>
+<p style="margin:0 0 12px;font-size:20px;color:#b8860b">${stars}</p>
+<p style="margin:0 0 12px;white-space:pre-wrap">“${escape(review.quote)}”</p>
+<p style="margin:0 0 20px;color:#5b5e64">${share} It's hidden until you choose to show it.</p>
+<a href="${origin}/admin/reviews" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#16171a;color:#fff;text-decoration:none;font-weight:600">Open reviews</a>
+</div>`;
+  const text = [
+    `New review from ${review.clientName} (${review.eventName})`,
+    `${review.rating} out of 5 stars`,
+    "",
+    review.quote,
+    "",
+    share,
+    `Reviews: ${origin}/admin/reviews`,
+  ].join("\n");
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [to], subject: `New ${review.rating}-star review: ${review.eventName}`, html, text }),
+    });
+    if (!response.ok) console.error("Review alert email failed:", response.status, await response.text());
+  } catch (error) {
+    console.error("Review alert email failed:", error);
   }
 }

@@ -13,11 +13,19 @@ export type AdminReview = {
   clientSince: string | null; // "2025-03"
   published: boolean;
   sort: number;
+  /** Event name of the client gallery it was sent from, or null if added by hand. */
+  fromGallery: string | null;
+  /** False when the client asked for it not to be shown on the site. */
+  shareOk: boolean;
 };
 
 export async function listReviews(): Promise<AdminReview[]> {
   const rows = must(
-    await db().from("reviews").select("id, client_name, rating, quote, tags, project_count, client_since, published, sort").order("sort").order("created_at", { ascending: false }),
+    await db()
+      .from("reviews")
+      .select("id, client_name, rating, quote, tags, project_count, client_since, published, sort, share_ok, gallery:galleries(event_name)")
+      .order("sort")
+      .order("created_at", { ascending: false }),
     "Loading reviews",
   );
   return rows.map((r) => ({
@@ -30,6 +38,8 @@ export async function listReviews(): Promise<AdminReview[]> {
     clientSince: r.client_since ? String(r.client_since).slice(0, 7) : null,
     published: r.published,
     sort: r.sort,
+    fromGallery: (r.gallery as unknown as { event_name: string } | null)?.event_name ?? null,
+    shareOk: r.share_ok ?? true,
   }));
 }
 

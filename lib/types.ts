@@ -55,6 +55,11 @@ export type Gallery = {
   photos: Photo[];
   /** ISO date-time after which the gallery closes. */
   expiresAt: string;
+  /**
+   * True once the client has sent their review. Until then downloads are
+   * locked and the page gets no original-file links.
+   */
+  reviewed: boolean;
   /** Zip of every original. */
   zipUrl: string;
   zipSizeBytes: number;

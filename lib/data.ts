@@ -160,10 +160,11 @@ type GalleryRow = {
   zip_size_bytes: number | null;
   web_zip_key: string | null;
   web_zip_size_bytes: number | null;
+  review_given_at: string | null;
 };
 
 const GALLERY_COLUMNS =
-  "id, slug, client_name, event_name, event_date, expires_at, cover_photo_id, zip_key, zip_size_bytes, web_zip_key, web_zip_size_bytes";
+  "id, slug, client_name, event_name, event_date, expires_at, cover_photo_id, zip_key, zip_size_bytes, web_zip_key, web_zip_size_bytes, review_given_at";
 
 async function findPublishedGallery(slug: string): Promise<GalleryRow | null> {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
@@ -233,7 +234,9 @@ export async function getGalleryBySlug(slug: string): Promise<Gallery | null> {
 
   const rows = await galleryPhotoRows(gallery.id);
   if (rows.length === 0) return null;
-  const photos = await signedPhotos(rows);
+  const reviewed = gallery.review_given_at !== null;
+  // No download links leave the server until the client has left a review.
+  const photos = await signedPhotos(rows, { downloads: reviewed });
   const cover = photos.find((p) => p.id === gallery.cover_photo_id) ?? photos[0];
 
   const sum = (pick: (p: Photo) => number) => photos.reduce((total, p) => total + pick(p), 0);
@@ -247,6 +250,7 @@ export async function getGalleryBySlug(slug: string): Promise<Gallery | null> {
     coverPhoto: cover,
     photos,
     expiresAt: gallery.expires_at,
+    reviewed,
     // "Download all" zips aren't built yet; until then these stay empty.
     zipUrl: "",
     zipSizeBytes: gallery.zip_size_bytes ?? sum((p) => p.originalSizeBytes),
@@ -263,6 +267,38 @@ export async function verifyGalleryPin(slug: string, pin: string): Promise<boole
       ) as { pin_hash: string } | null)
     : null;
   return checkPin(pin, row?.pin_hash);
+}
+
+// ---- Gallery reviews ----------------------------------------------------------
+
+export type GalleryReviewInput = { clientName: string; rating: number; quote: string; shareOk: boolean };
+
+/**
+ * Saves a client's review as hidden (the admin chooses whether to show it) and
+ * unlocks the gallery's downloads. Returns the gallery's event name, or null if
+ * the gallery isn't open. A second review for the same gallery is ignored.
+ */
+export async function saveGalleryReview(slug: string, input: GalleryReviewInput): Promise<{ eventName: string; isNew: boolean } | null> {
+  const gallery = await findPublishedGallery(slug);
+  if (!gallery || new Date(gallery.expires_at).getTime() <= Date.now()) return null;
+  if (gallery.review_given_at) return { eventName: gallery.event_name, isNew: false };
+
+  must(
+    await db().from("reviews").insert({
+      client_name: input.clientName,
+      rating: input.rating,
+      quote: input.quote,
+      share_ok: input.shareOk,
+      gallery_id: gallery.id,
+      published: false,
+    }),
+    "Saving review",
+  );
+  must(
+    await db().from("galleries").update({ review_given_at: new Date().toISOString() }).eq("id", gallery.id).is("review_given_at", null),
+    "Unlocking downloads",
+  );
+  return { eventName: gallery.event_name, isNew: true };
 }
 
 // ---- Wrong-PIN limit --------------------------------------------------------

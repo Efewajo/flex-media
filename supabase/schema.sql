@@ -58,6 +58,7 @@ create table public.galleries (
   zip_size_bytes bigint,
   web_zip_key text,
   web_zip_size_bytes bigint,
+  review_given_at timestamptz,      -- set when the client sends their review; unlocks downloads
   created_at timestamptz not null default now()
 );
 
@@ -79,6 +80,8 @@ create table public.reviews (
   client_since date,
   published boolean not null default false,
   sort int not null default 0,
+  gallery_id uuid references public.galleries (id) on delete set null, -- sent from a client gallery
+  share_ok boolean not null default true, -- the client agreed to it being shown on the site
   created_at timestamptz not null default now()
 );
 

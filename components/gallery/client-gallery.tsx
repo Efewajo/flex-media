@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { isSignedUrl } from "@/lib/image";
-import { Download } from "lucide-react";
+import { Download, Lock } from "lucide-react";
 import { useId, useState } from "react";
 import { m } from "motion/react";
 import type { Gallery, Photo } from "@/lib/types";
@@ -15,6 +15,7 @@ import { smoothSpring } from "@/components/motion/motion-provider";
 import { PhotoGrid } from "./photo-grid";
 import { DownloadAll } from "./download-all";
 import { Lightbox } from "./lightbox";
+import { ReviewDialog } from "./review-dialog";
 
 type Quality = "original" | "web";
 
@@ -22,7 +23,11 @@ type Quality = "original" | "web";
 export function ClientGallery({ gallery }: { gallery: Gallery }) {
   const [index, setIndex] = useState<number | null>(null);
   const [quality, setQuality] = useState<Quality>("original");
+  const [reviewOpen, setReviewOpen] = useState(false);
   const qualityName = useId();
+  // Downloads stay locked until the client leaves a review (the server also
+  // holds back the download links until then).
+  const askForReview = gallery.reviewed ? undefined : () => setReviewOpen(true);
 
   const photoFile = (photo: Photo) =>
     quality === "original"
@@ -122,11 +127,24 @@ export function ClientGallery({ gallery }: { gallery: Gallery }) {
                 <p className="mt-3 text-sm text-muted">{chosen.detail}.</p>
               </fieldset>
 
+              {gallery.reviewed ? null : (
+                <p className="flex items-start gap-2.5 rounded-[var(--radius-card)] bg-white/80 px-4 py-3 text-sm text-ink-2 shadow-[var(--shadow-card)]">
+                  <Lock aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.7} />
+                  <span>
+                    Leave us a quick review to unlock your downloads.{" "}
+                    <button type="button" onClick={() => setReviewOpen(true)} className="font-medium text-ink underline decoration-1 underline-offset-[0.25em]">
+                      Write a review
+                    </button>
+                  </span>
+                </p>
+              )}
+
               <DownloadAll
                 key={quality}
                 items={gallery.photos.map((p) => ({ url: photoFile(p).url, size: photoFile(p).size }))}
                 eventName={gallery.eventName}
                 smaller={quality === "web"}
+                onLocked={askForReview}
               />
             </div>
           </div>
@@ -157,17 +175,36 @@ export function ClientGallery({ gallery }: { gallery: Gallery }) {
         label={`${gallery.eventName} photo viewer`}
         renderAction={(photo) => {
           const file = photoFile(photo);
+          const content = (
+            <>
+              <Download aria-hidden className="size-5" strokeWidth={1.7} />
+              <span>
+                Download <span className="num">({formatBytes(file.size)})</span>
+              </span>
+            </>
+          );
           return (
             <div className="grid justify-items-center gap-2">
-              <a href={file.url} download className={pillClass("light", "min-w-56")}>
-                <Download aria-hidden className="size-5" strokeWidth={1.7} />
-                <span>
-                  Download <span className="num">({formatBytes(file.size)})</span>
-                </span>
-              </a>
+              {askForReview ? (
+                <button type="button" onClick={askForReview} className={pillClass("light", "min-w-56")}>
+                  {content}
+                </button>
+              ) : (
+                <a href={file.url} download className={pillClass("light", "min-w-56")}>
+                  {content}
+                </a>
+              )}
             </div>
           );
         }}
+      />
+
+      <ReviewDialog
+        open={reviewOpen}
+        onClose={() => setReviewOpen(false)}
+        slug={gallery.slug}
+        clientName={gallery.clientName}
+        eventName={gallery.eventName}
       />
     </div>
   );
