@@ -6,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { ImagePlus } from "lucide-react";
 import type { UploadTarget } from "@/lib/admin/storage";
 import { finishPhotoUpload, photoBatchDone, startPhotoUpload } from "@/app/admin/(dash)/upload-actions";
-import { ACCEPTED_TYPES, byFileName, processImage } from "./process-image";
+import { ACCEPT_ATTR, byFileName, isAcceptedFile, processImage, toUploadable } from "./process-image";
 import { pillClass } from "@/components/ui/pill";
 
 // The browser only uses the public key, with one-time upload links from the server.
@@ -42,7 +42,8 @@ export function PhotoUploader({ target, alt }: { target: UploadTarget; /** Start
     return () => window.removeEventListener("beforeunload", warn);
   }, [busy]);
 
-  async function uploadOne(file: File) {
+  async function uploadOne(picked: File) {
+    const file = await toUploadable(picked);
     const image = await processImage(file);
     const prepared = await startPhotoUpload(target, {
       name: file.name,
@@ -75,10 +76,10 @@ export function PhotoUploader({ target, alt }: { target: UploadTarget; /** Start
   }
 
   async function upload(list: File[]) {
-    const files = list.filter((f) => ACCEPTED_TYPES.includes(f.type)).sort(byFileName);
+    const files = list.filter(isAcceptedFile).sort(byFileName);
     const skipped = list.length - files.length;
     if (files.length === 0) {
-      setMessage(skipped ? "Those files aren't JPEG, PNG or WebP photos, so they can't be uploaded." : "");
+      setMessage(skipped ? "Those files aren't JPEG, PNG, WebP or HEIC photos, so they can't be uploaded." : "");
       return;
     }
 
@@ -113,7 +114,7 @@ export function PhotoUploader({ target, alt }: { target: UploadTarget; /** Start
       [
         `${added} ${added === 1 ? "photo" : "photos"} added.`,
         failed.length ? `${failed.length} didn't upload; see below.` : "",
-        skipped ? `${skipped} ${skipped === 1 ? "file was" : "files were"} skipped (not JPEG, PNG or WebP).` : "",
+        skipped ? `${skipped} ${skipped === 1 ? "file was" : "files were"} skipped (not JPEG, PNG, WebP or HEIC).` : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -158,14 +159,16 @@ export function PhotoUploader({ target, alt }: { target: UploadTarget; /** Start
             <label htmlFor={inputId} className={pillClass("grad", "min-h-11 cursor-pointer px-6")}>
               Choose photos
             </label>
-            <p className="text-xs text-muted">JPEG, PNG or WebP, up to 50 MB each. They go in file-name order.</p>
+            <p className="text-xs text-muted">
+              JPEG, PNG, WebP or iPhone HEIC (turned into JPEG), up to 50 MB each. They go in file-name order.
+            </p>
           </>
         )}
         <input
           ref={inputRef}
           id={inputId}
           type="file"
-          accept={ACCEPTED_TYPES.join(",")}
+          accept={ACCEPT_ATTR}
           multiple
           disabled={busy}
           className="visually-hidden"
